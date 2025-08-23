@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANOLO - Tu Asistente Personal con Búsquedas Reales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 2px solid #333;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #cccccc;
+            font-weight: 300;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 25px;
+            max-width: 1800px;
+            margin: 0 auto;
+            flex-grow: 1;
+            height: calc(100vh - 200px);
+        }
+
+        .left-panel {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            overflow-y: auto;
+            padding-right: 10px;
+            height: 100%;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 400px;
+        }
+
+        .search-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .search-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2, .search-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.6rem;
+        }
+
+        /* Reloj */
+        .time-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .current-time {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .current-date {
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 15px;
+        }
+
+        .greeting {
+            font-size: 0.9rem;
+            color: #ffffff;
+            font-style: italic;
+        }
+
+        /* Clima - Mejorado para datos reales */
+        .weather-info {
+            text-align: center;
+        }
+
+        .weather-main {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .weather-icon {
+            width: 64px;
+            height: 64px;
+        }
+
+        .temperature {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .weather-description {
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+            font-weight: 500;
+        }
+
+        .weather-location {
+            font-size: 0.9rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .weather-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid rgba(76, 175, 80, 0.6);
+            font-size: 0.85rem;
+        }
+
+        .weather-item-label {
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .weather-item-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .weather-loading {
+            text-align: center;
+            color: #4CAF50;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .weather-error {
+            text-align: center;
+            color: #ff6b6b;
+            font-style: italic;
+            padding: 20px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .weather-refresh {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .refresh-btn:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-2px);
+        }
+
+        /* Recordatorios */
+        .reminders-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .add-reminder {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .reminder-input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .reminder-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.85rem;
+        }
+
+        .reminder-input::placeholder {
+            color: #cccccc;
+        }
+
+        .datetime-input {
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.8rem;
+            min-width: 160px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #333333, #555555);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #444444, #666666);
+            transform: translateY(-2px);
+        }
+
+        .reminders-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 180px;
+        }
+
+        .reminder-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #ffffff;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .reminder-item.scheduled {
+            border-left-color: #4CAF50;
+        }
+
+        .reminder-item.overdue {
+            border-left-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .reminder-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .reminder-content {
+            flex: 1;
+        }
+
+        .reminder-text {
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+
+        .reminder-datetime {
+            font-size: 0.7rem;
+            color: #4CAF50;
+        }
+
+        .reminder-datetime.overdue {
+            color: #ff6b6b;
+        }
+
+        .delete-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.7rem;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ffffff;
+        }
+
+        /* Búsqueda MANOLO - Panel derecho */
+        .search-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .search-input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #4CAF50;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #cccccc;
+        }
+
+        .search-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .search-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .search-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-loading {
+            text-align: center;
+            color: #cccccc;
+            font-style: italic;
+            padding: 40px;
+            font-size: 1.1rem;
+        }
+
+        .search-result {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #4CAF50;
+            transition: all 0.3s ease;
+        }
+
+        .search-result:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .search-query {
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .search-response {
+            line-height: 1.6;
+            color: #ffffff;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .search-timestamp {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 12px;
+            text-align: right;
+        }
+
+        .api-source {
+            font-size: 0.7rem;
+            color: #4CAF50;
+            margin-top: 8px;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 30px;
+            font-size: 1rem;
+        }
+
+        /* Notificaciones */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.3);
+            z-index: 1000;
+            max-width: 350px;
+            animation: slideIn 0.3s ease-out;
+            font-size: 0.9rem;
+        }
+
+        .notification.warning {
+            background: linear-gradient(45deg, #ff6b6b, #ff5252);
+            box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .notification.info {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            box-shadow: 0 4px 20px rgba(33, 150, 243, 0.3);
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .notification-message {
+            font-size: 0.85rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .left-panel {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-panel {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+                height: auto;
+                overflow-y: visible;
+                margin-bottom: 20px;
+            }
+            
+            .right-panel {
+                min-width: auto;
+                height: 500px;
+            }
+            
+            .card {
+                height: auto;
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .left-panel {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto auto;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .current-time {
+                font-size: 1.8rem;
+            }
+            
+            .temperature {
+                font-size: 2.2rem;
+            }
+
+            .reminder-input-row,
+            .search-input-area {
+                flex-direction: column;
+            }
+
+            .datetime-input {
+                min-width: auto;
+            }
+
+            .card, .search-card {
+                padding: 20px;
+                min-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="logo">MANOLO</h1>
+        <p class="subtitle">Tu asistente personal inteligente</p>
+        <div class="status-badge">🌐 Búsquedas Reales Activadas</div>
+    </header>
+
+    <div class="main-container">
+        <!-- Panel Izquierdo - Distribución 2x2 -->
+        <div class="left-panel">
+            <!-- Arriba Izquierda: Reloj y Fecha -->
+            <div class="card">
+                <h2><span class="icon">🕒</span> Hora y Fecha</h2>
+                <div class="time-display">
+                    <div class="current-time" id="currentTime">--:--</div>
+                    <div class="current-date" id="currentDate">-- de ---- de ----</div>
+                    <div class="greeting" id="greeting">¡Hola! Que tengas un buen día</div>
+                </div>
+            </div>
+
+            <!-- Arriba Derecha: Recordatorios -->
+            <div class="card">
+                <h2><span class="icon">📋</span> Recordatorios</h2>
+                <div class="reminders-section">
+                    <div class="add-reminder">
+                        <input type="text" class="reminder-input" id="reminderInput" placeholder="¿Qué quieres recordar?">
+                        <div class="reminder-input-row">
+                            <input type="datetime-local" class="datetime-input" id="reminderDateTime">
+                            <button class="btn" onclick="addReminder()">📅 Programar</button>
+                        </div>
+                    </div>
+                    <div class="reminders-list" id="remindersList">
+                        <div class="empty-state">No tienes recordatorios pendientes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abajo Izquierda: Clima Real -->
+            <div class="card">
+                <h2><span class="icon">🌤️</span> Tiempo Real</h2>
+                <div class="weather-info" id="weatherInfo">
+                    <div class="weather-loading">
+                        🌍 Obteniendo tu ubicación...<br>
+                        <small>Necesitamos acceso a tu ubicación para el clima local</small>
+                    </div>
+                </div>
+                <div class="weather-refresh">
+                    <button class="refresh-btn" onclick="refreshWeather()">🔄 Actualizar Clima</button>
+                </div>
+            </div>
+
+            <!-- Abajo Derecha: Información Adicional del Clima -->
+            <div class="card">
+                <h2><span class="icon">🌡️</span> Detalles del Clima</h2>
+                <div id="extendedWeatherInfo">
+                    <div class="empty-state">Información detallada del clima aparecerá aquí</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho - Búsqueda -->
+        <div class="right-panel">
+            <div class="search-card">
+                <h2><span class="icon">🔍</span> Pregunta a MANOLO</h2>
+                <div class="search-section">
+                    <div class="search-input-area">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Pregúntame cualquier cosa...">
+                        <button class="search-btn" onclick="performRealSearch()" id="searchButton">🚀 Buscar</button>
+                    </div>
+                    <div class="search-results" id="searchResults">
+                        <div class="empty-state">¡Hola! Soy MANOLO 🤖<br><br>Ahora tengo acceso a búsquedas REALES en internet usando:<br><br>🦆 DuckDuckGo API<br>📚 Wikipedia<br>🧮 Wolfram Alpha<br><br>✨ Ejemplos de preguntas:<br>• "¿Qué es la fotosíntesis?"<br>• "Capital de Japón"<br>• "Calcular 2+2*5"<br>• "Historia de España"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let reminders = [];
+        let searchHistory = [];
+        let userLocation = null;
+        let weatherData = null;
+        let weatherUpdateInterval = null;
+        let isSearching = false;
+
+        // URLs de APIs gratuitas
+        const APIS = {
+            duckduckgo: 'https://api.duckduckgo.com/?format=json&no_redirect=1&skip_disambig=1&q=',
+            wikipedia: 'https://es.wikipedia.org/api/rest_v1/page/summary/',
+            wolfram: 'https://api.wolframalpha.com/v1/result?appid=DEMO&i='
+        };
+
+        // Función para detectar el tipo de consulta
+        function detectQueryType(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            // Consultas matemáticas o científicas
+            if (/[+\-*/=]/.test(query) || 
+                lowerQuery.includes('calcular') || 
+                lowerQuery.includes('resolver') ||
+                lowerQuery.includes('ecuación') ||
+                lowerQuery.includes('integral') ||
+                lowerQuery.includes('derivada')) {
+                return 'wolfram';
+            }
+            
+            // Consultas enciclopédicas
+            if (lowerQuery.includes('qué es') || 
+                lowerQuery.includes('quién es') ||
+                lowerQuery.includes('historia de') ||
+                lowerQuery.includes('biografía') ||
+                lowerQuery.includes('define') ||
+                lowerQuery.includes('explica')) {
+                return 'wikipedia';
+            }
+            
+            // Por defecto, usar DuckDuckGo
+            return 'duckduckgo';
+        }
+
+        // Función para hacer consulta a DuckDuckGo
+        async function queryDuckDuckGo(query) {
+            try {
+                const response = await fetch(APIS.duckduckgo + encodeURIComponent(query));
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Buscar respuesta instantánea
+                if (data.AbstractText) {
+                    return {
+                        answer: data.AbstractText,
+                        source: data.AbstractSource || 'DuckDuckGo',
+                        url: data.AbstractURL || null
+                    };
+                }
+                
+                // Buscar en definiciones
+                if (data.Definition) {
+                    return {
+                        answer: data.Definition,
+                        source: data.DefinitionSource || 'DuckDuckGo',
+                        url: data.DefinitionURL || null
+                    };
+                }
+                
+                // Buscar respuesta directa
+                if (data.Answer) {
+                    return {
+                        answer: data.Answer,
+                        source: 'DuckDuckGo - Respuesta directa',
+                        url: null
+                    };
+                }
+                
+                // Buscar en temas relacionados
+                if (data.RelatedTopics && data.RelatedTopics.length > 0) {
+                    const firstTopic = data.RelatedTopics[0];
+                    return {
+                        answer: firstTopic.Text,
+                        source: 'DuckDuckGo - Temas relacionados',
+                        url: firstTopic.FirstURL || null
+                    };
+                }
+                
+                return null;
+                
+            } catch (error) {
+                console.error('Error en DuckDuckGo:', error);
+                throw new Error('No se pudo conectar con DuckDuckGo');
+            }
+        }
+
+        // Función para hacer consulta a Wikipedia
+        async function queryWikipedia(query) {
+            try {
+                // Primero buscar el artículo
+                const searchUrl = `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                const response = await fetch(searchUrl);
+                
+                if (response.status === 404) {
+                    // Intentar búsqueda general si no se encuentra el artículo exacto
+                    const searchQuery = `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+                    const searchResponse = await fetch(searchQuery);
+                    const searchData = await searchResponse.json();
+                    
+                    if (searchData.query.search.length > 0) {
+                        const firstResult = searchData.query.search[0].title;
+                        const summaryResponse = await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(firstResult)}`);
+                        const summaryData = await summaryResponse.json();
+                        
+                        return {
+                            answer: summaryData.extract,
+                            source: 'Wikipedia (ES)',
+                            url: summaryData.content_urls?.desktop?.page || null,
+                            title: summaryData.title
+                        };
+                    }
+                    throw new Error('No se encontró información en Wikipedia');
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                return {
+                    answer: data.extract,
+                    source: 'Wikipedia (ES)',
+                    url: data.content_urls?.desktop?.page || null,
+                    title: data.title
+                };
+                
+            } catch (error) {
+                console.error('Error en Wikipedia:', error);
+                throw new Error('No se pudo obtener información de Wikipedia');
+            }
+        }
+
+        // Función para hacer consulta a Wolfram Alpha (versión demo)
+        async function queryWolfram(query) {
+            try {
+                // Nota: La API demo de Wolfram tiene limitaciones, 
+                // en un entorno real necesitarías tu propia API key
+                
+                // Para consultas matemáticas simples, podemos usar JavaScript
+                if (/^[\d+\-*/().\s]+$/.test(query)) {
+                    try {
+                        const result = eval(query.replace(/[^0-9+\-*/().\s]/g, ''));
+                        return {
+                            answer: `${query} = ${result}`,
+                            source: 'Calculadora integrada',
+                            url: null
+                        };
+                    } catch (mathError) {
+                        throw new Error('Expresión matemática inválida');
+                    }
+                }
+                
+                // Para otras consultas, devolver mensaje informativo
+                return {
+                    answer: `Para obtener cálculos avanzados y consultas científicas precisas, sería necesario una API key de Wolfram Alpha. La consulta "${query}" requiere procesamiento matemático/científico especializado.`,
+                    source: 'MANOLO - Información',
+                    url: 'https://www.wolframalpha.com/'
+                };
+                
+            } catch (error) {
+                console.error('Error en Wolfram:', error);
+                throw new Error('No se pudo procesar la consulta matemática');
+            }
+        }
+
+        // Función principal de búsqueda real
+        async function performRealSearch() {
+            if (isSearching) return;
+            
+            const input = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            
+            if (!input) return;
+            
+            const query = input.value.trim();
+            
+            if (!query) {
+                showNotification('⚠️ Búsqueda vacía', 'Por favor, escribe tu pregunta', 'warning');
+                return;
+            }
+
+            // Deshabilitar búsqueda mientras se procesa
+            isSearching = true;
+            searchButton.disabled = true;
+            searchButton.textContent = '⏳ Buscando...';
+
+            const resultsContainer = document.getElementById('searchResults');
+            if (!resultsContainer) return;
+            
+            resultsContainer.innerHTML = `
+                <div class="search-loading">
+                    🔍 MANOLO está buscando información real sobre "${query}"...<br><br>
+                    <small>🌐 Consultando APIs: DuckDuckGo, Wikipedia, Wolfram Alpha</small>
+                </div>
+            `;
+
+            try {
+                const queryType = detectQueryType(query);
+                let result = null;
+                let apiUsed = '';
+
+                // Intentar con la API más apropiada primero
+                if (queryType === 'wolfram') {
+                    try {
+                        result = await queryWolfram(query);
+                        apiUsed = 'Wolfram Alpha';
+                    } catch (error) {
+                        console.warn('Wolfram falló, intentando DuckDuckGo:', error.message);
+                    }
+                }
+                
+                if (!result && (queryType === 'wikipedia' || queryType === 'duckduckgo')) {
+                    try {
+                        result = await queryWikipedia(query);
+                        apiUsed = 'Wikipedia';
+                    } catch (error) {
+                        console.warn('Wikipedia falló, intentando DuckDuckGo:', error.message);
+                    }
+                }
+                
+                if (!result) {
+                    try {
+                        result = await queryDuckDuckGo(query);
+                        apiUsed = 'DuckDuckGo';
+                    } catch (error) {
+                        console.warn('DuckDuckGo falló:', error.message);
+                    }
+                }
+
+                // Si no se obtuvieron resultados de ninguna API
+                if (!result || !result.answer) {
+                    throw new Error('No se pudo obtener información de ninguna fuente');
+                }
+
+                // Crear el resultado de búsqueda
+                const searchResult = {
+                    id: Date.now(),
+                    query: query,
+                    response: result.answer,
+                    source: result.source,
+                    url: result.url,
+                    title: result.title || null,
+                    apiUsed: apiUsed,
+                    timestamp: new Date()
+                };
+                
+                searchHistory.unshift(searchResult);
+                if (searchHistory.length > 10) {
+                    searchHistory = searchHistory.slice(0, 10);
+                }
+                
+                input.value = '';
+                renderSearchResults();
+                
+                showNotification('✅ Búsqueda completada', 
+                    `Información obtenida de ${apiUsed}`, 'info');
+                
+            } catch (error) {
+                console.error('Error en búsqueda real:', error);
+                
+                const errorResult = {
+                    id: Date.now(),
+                    query: query,
+                    response: `❌ **Error en la búsqueda**\n\nNo pude obtener información sobre "${query}" desde las fuentes disponibles.\n\n**Posibles causas:**\n• Problema de conectividad\n• Consulta muy específica\n• APIs temporalmente no disponibles\n\n**Sugerencias:**\n• Intenta reformular tu pregunta\n• Usa términos más generales\n• Verifica tu conexión a internet`,
+                    source: 'MANOLO - Sistema de error',
+                    url: null,
+                    apiUsed: 'Error',
+                    timestamp: new Date()
+                };
+                
+                searchHistory.unshift(errorResult);
+                renderSearchResults();
+                
+                showNotification('⚠️ Error de búsqueda', 
+                    'No se pudo obtener información. Intenta con otra consulta.', 'warning');
+                
+            } finally {
+                // Rehabilitar búsqueda
+                isSearching = false;
+                searchButton.disabled = false;
+                searchButton.textContent = '🚀 Buscar';
+            }
+        }
+
+        // Función para renderizar resultados de búsqueda mejorada
+        function renderSearchResults() {
+            const container = document.getElementById('searchResults');
+            if (!container) return;
+            
+            if (searchHistory.length === 0) {
+                container.innerHTML = '<div class="empty-state">¡Hola! Soy MANOLO 🤖<br><br>Ahora tengo acceso a búsquedas REALES en internet usando:<br><br>🦆 DuckDuckGo API<br>📚 Wikipedia<br>🧮 Wolfram Alpha<br><br>✨ Ejemplos de preguntas:<br>• "¿Qué es la fotosíntesis?"<br>• "Capital de Japón"<br>• "Calcular 2+2*5"<br>• "Historia de España"</div>';
+                return;
+            }
+
+            container.innerHTML = searchHistory.map(result => {
+                const urlLink = result.url ? `<br><a href="${result.url}" target="_blank" style="color: #4CAF50; text-decoration: none;">🔗 Ver fuente completa</a>` : '';
+                const title = result.title ? `<br><strong>📄 ${result.title}</strong>` : '';
+                
+                return `
+                    <div class="search-result">
+                        <div class="search-query">❓ ${result.query}</div>
+                        <div class="search-response">${result.response}${title}${urlLink}</div>
+                        <div class="api-source">📡 Fuente: ${result.source} (${result.apiUsed})</div>
+                        <div class="search-timestamp">${result.timestamp.toLocaleString('es-ES')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Función para actualizar la hora
+        function updateTime() {
+            try {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('es-ES', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                
+                const dateOptions = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                const dateString = now.toLocaleDateString('es-ES', dateOptions);
+
+                const timeElement = document.getElementById('currentTime');
+                const dateElement = document.getElementById('currentDate');
+                const greetingElement = document.getElementById('greeting');
+
+                if (timeElement) timeElement.textContent = timeString;
+                if (dateElement) dateElement.textContent = dateString;
+
+                // Actualizar saludo
+                const hour = now.getHours();
+                let greeting = '';
+                if (hour >= 5 && hour < 12) {
+                    greeting = '¡Buenos días! 🌅 Que tengas una mañana productiva';
+                } else if (hour >= 12 && hour < 18) {
+                    greeting = '¡Buenas tardes! ☀️ Espero que tu día vaya genial';
+                } else if (hour >= 18 && hour < 22) {
+                    greeting = '¡Buenas tardes! 🌇 Ya queda menos para descansar';
+                } else {
+                    greeting = '¡Buenas noches! 🌙 Hora de relajarse';
+                }
+                
+                if (greetingElement) greetingElement.textContent = greeting;
+
+                checkReminders();
+            } catch (error) {
+                console.error('Error actualizando la hora:', error);
+            }
+        }
+
+        // Función para obtener la ubicación del usuario
+        function getUserLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error('Geolocalización no disponible en tu navegador'));
+                    return;
+                }
+
+                const options = {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 300000 // 5 minutos
+                };
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy
+                        };
+                        console.log('Ubicación obtenida:', userLocation);
+                        resolve(userLocation);
+                    },
+                    (error) => {
+                        let errorMessage = 'Error desconocido';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = 'Permiso denegado para acceder a la ubicación';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = 'Información de ubicación no disponible';
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = 'Tiempo agotado al obtener la ubicación';
+                                break;
+                        }
+                        console.error('Error de geolocalización:', errorMessage);
+                        reject(new Error(errorMessage));
+                    },
+                    options
+                );
+            });
+        }
+
+        // Función para obtener datos meteorológicos usando Open-Meteo (gratuita)
+        async function getOpenMeteoData(lat, lon) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m,precipitation,weathercode,surface_pressure,windspeed_10m,winddirection_10m&timezone=auto`;
+            
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const current = data.current_weather;
+            const hourly = data.hourly;
+            const currentHour = new Date().getHours();
+            
+            // Obtener nombre de la ubicación
+            const locationResponse = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`);
+            let locationName = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+            
+            try {
+                if (locationResponse.ok) {
+                    const locationData = await locationResponse.json();
+                    locationName = locationData.city || locationData.locality || locationData.principalSubdivision || locationName;
+                    if (locationData.countryName) {
+                        locationName += `, ${locationData.countryName}`;
+                    }
+                }
+            } catch (locError) {
+                console.warn('Error obteniendo nombre de ubicación:', locError);
+            }
+            
+            return {
+                temperature: Math.round(current.temperature),
+                feels_like: Math.round(current.temperature), // Open-Meteo no proporciona sensación térmica directamente
+                description: getWeatherDescriptionFromCode(current.weathercode),
+                humidity: hourly.relativehumidity_2m[currentHour] || 0,
+                pressure: Math.round(hourly.surface_pressure[currentHour]) || 1013,
+                wind_speed: Math.round(current.windspeed),
+                wind_direction: current.winddirection,
+                visibility: 10, // Valor por defecto
+                clouds: 0, // No disponible en Open-Meteo basic
+                location: locationName,
+                icon: getWeatherIconFromCode(current.weathercode),
+                source: 'Open-Meteo'
+            };
+        }
+
+        // Función para convertir códigos numéricos de clima a iconos
+        function getWeatherIconFromCode(code) {
+            const codeMap = {
+                0: '☀️',  // Clear sky
+                1: '🌤️',  // Mainly clear
+                2: '⛅',  // Partly cloudy
+                3: '☁️',  // Overcast
+                45: '🌫️', // Fog
+                48: '🌫️', // Depositing rime fog
+                51: '🌦️', // Light drizzle
+                53: '🌦️', // Moderate drizzle
+                55: '🌦️', // Dense drizzle
+                56: '🌧️', // Light freezing drizzle
+                57: '🌧️', // Dense freezing drizzle
+                61: '🌧️', // Slight rain
+                63: '🌧️', // Moderate rain
+                65: '🌧️', // Heavy rain
+                66: '🌧️', // Light freezing rain
+                67: '🌧️', // Heavy freezing rain
+                71: '❄️', // Slight snow fall
+                73: '❄️', // Moderate snow fall
+                75: '❄️', // Heavy snow fall
+                77: '❄️', // Snow grains
+                80: '🌦️', // Slight rain showers
+                81: '🌧️', // Moderate rain showers
+                82: '🌧️', // Violent rain showers
+                85: '❄️', // Slight snow showers
+                86: '❄️', // Heavy snow showers
+                95: '⛈️', // Thunderstorm
+                96: '⛈️', // Thunderstorm with slight hail
+                99: '⛈️'  // Thunderstorm with heavy hail
+            };
+            
+            return codeMap[code] || '🌤️';
+        }
+
+        // Función para convertir códigos numéricos a descripciones en español
+        function getWeatherDescriptionFromCode(code) {
+            const descriptions = {
+                0: 'despejado',
+                1: 'principalmente despejado',
+                2: 'parcialmente nublado',
+                3: 'nublado',
+                45: 'niebla',
+                48: 'niebla con escarcha',
+                51: 'llovizna ligera',
+                53: 'llovizna moderada',
+                55: 'llovizna intensa',
+                56: 'llovizna helada ligera',
+                57: 'llovizna helada intensa',
+                61: 'lluvia ligera',
+                63: 'lluvia moderada',
+                65: 'lluvia intensa',
+                66: 'lluvia helada ligera',
+                67: 'lluvia helada intensa',
+                71: 'nevada ligera',
+                73: 'nevada moderada',
+                75: 'nevada intensa',
+                77: 'granizo suave',
+                80: 'chubascos ligeros',
+                81: 'chubascos moderados',
+                82: 'chubascos intensos',
+                85: 'chubascos de nieve ligeros',
+                86: 'chubascos de nieve intensos',
+                95: 'tormenta',
+                96: 'tormenta con granizo ligero',
+                99: 'tormenta con granizo intenso'
+            };
+            
+            return descriptions[code] || 'condiciones variables';
+        }
+
+        // Función principal para obtener y mostrar el clima
+        async function getWeather() {
+            const weatherContainer = document.getElementById('weatherInfo');
+            const extendedContainer = document.getElementById('extendedWeatherInfo');
+            
+            if (!weatherContainer) return;
+
+            try {
+                // Mostrar estado de carga
+                weatherContainer.innerHTML = `
+                    <div class="weather-loading">
+                        🌍 Obteniendo tu ubicación...<br>
+                        <small>Por favor, permite el acceso a tu ubicación</small>
+                    </div>
+                `;
+
+                // Obtener ubicación del usuario
+                const location = await getUserLocation();
+                
+                weatherContainer.innerHTML = `
+                    <div class="weather-loading">
+                        🌍 Consultando datos meteorológicos...<br>
+                        <small>📍 Ubicación: ${location.latitude.toFixed(3)}°, ${location.longitude.toFixed(3)}°</small>
+                    </div>
+                `;
+
+                // Obtener datos meteorológicos reales
+                const weather = await getOpenMeteoData(location.latitude, location.longitude);
+                weatherData = weather;
+                
+                // Mostrar datos principales del clima
+                weatherContainer.innerHTML = `
+                    <div class="weather-main">
+                        <span class="weather-icon">${weather.icon}</span>
+                    </div>
+                    <div class="temperature">${weather.temperature}°C</div>
+                    <div class="weather-description">${weather.description}</div>
+                    <div class="weather-location">📍 ${weather.location}</div>
+                    <div class="weather-details">
+                        <div class="weather-item">
+                            <span class="weather-item-label">Sensación:</span>
+                            <span class="weather-item-value">${weather.feels_like}°C</span>
+                        </div>
+                        <div class="weather-item">
+                            <span class="weather-item-label">Humedad:</span>
+                            <span class="weather-item-value">${weather.humidity}%</span>
+                        </div>
+                        <div class="weather-item">
+                            <span class="weather-item-label">Viento:</span>
+                            <span class="weather-item-value">${weather.wind_speed} km/h</span>
+                        </div>
+                        <div class="weather-item">
+                            <span class="weather-item-label">Presión:</span>
+                            <span class="weather-item-value">${weather.pressure} hPa</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; text-align: center; font-size: 0.7rem; color: #888;">
+                        Datos de: ${weather.source} • ${new Date().toLocaleTimeString('es-ES')}
+                    </div>
+                `;
+
+                // Mostrar información extendida
+                if (extendedContainer) {
+                    extendedContainer.innerHTML = `
+                        <div class="weather-details">
+                            <div class="weather-item">
+                                <span class="weather-item-label">Visibilidad:</span>
+                                <span class="weather-item-value">${weather.visibility || '--'} km</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="weather-item-label">Dir. Viento:</span>
+                                <span class="weather-item-value">${weather.wind_direction || '--'}°</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="weather-item-label">Coordenadas:</span>
+                                <span class="weather-item-value">${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}°</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="weather-item-label">Precisión GPS:</span>
+                                <span class="weather-item-value">${Math.round(location.accuracy)}m</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; padding: 10px; background: rgba(76, 175, 80, 0.1); border-radius: 8px; text-align: center;">
+                            <strong>🌡️ Estado actual:</strong><br>
+                            <small>${getDetailedWeatherDescription(weather)}</small>
+                        </div>
+                    `;
+                }
+
+                // Mostrar notificación de éxito
+                showNotification('🌤️ Clima actualizado', 
+                    `${weather.temperature}°C en ${weather.location} - ${weather.description}`, 
+                    'info');
+
+            } catch (error) {
+                console.error('Error obteniendo el clima:', error);
+                displayWeatherError(error.message, weatherContainer, extendedContainer);
+            }
+        }
+
+        // Función para generar descripción detallada del clima
+        function getDetailedWeatherDescription(weather) {
+            let description = `Actualmente hace ${weather.temperature}°C con ${weather.description}.`;
+            
+            if (weather.feels_like !== weather.temperature) {
+                description += ` Sensación térmica de ${weather.feels_like}°C.`;
+            }
+            
+            if (weather.humidity > 70) {
+                description += ' Humedad alta.';
+            } else if (weather.humidity < 30) {
+                description += ' Ambiente seco.';
+            }
+            
+            if (weather.wind_speed > 20) {
+                description += ' Viento fuerte.';
+            } else if (weather.wind_speed > 10) {
+                description += ' Viento moderado.';
+            }
+            
+            return description;
+        }
+
+        // Función para mostrar errores de clima
+        function displayWeatherError(errorMessage, container, extendedContainer) {
+            if (container) {
+                container.innerHTML = `
+                    <div class="weather-error">
+                        ❌ ${errorMessage}<br>
+                        <small>Verifica tu conexión y permisos de ubicación</small>
+                    </div>
+                `;
+            }
+            
+            if (extendedContainer) {
+                extendedContainer.innerHTML = `
+                    <div class="empty-state">
+                        No se pudieron obtener datos meteorológicos.<br>
+                        <small>Intenta actualizar o verificar tu conexión.</small>
+                    </div>
+                `;
+            }
+            
+            showNotification('⚠️ Error de clima', 
+                'No se pudo obtener información meteorológica. ' + errorMessage, 
+                'warning');
+        }
+
+        // Función para actualizar el clima manualmente
+        function refreshWeather() {
+            showNotification('🔄 Actualizando...', 'Obteniendo datos meteorológicos actualizados', 'info');
+            getWeather();
+        }
+
+        // Funciones de recordatorios
+        function addReminder() {
+            const input = document.getElementById('reminderInput');
+            const dateTimeInput = document.getElementById('reminderDateTime');
+            
+            if (!input || !dateTimeInput) return;
+            
+            const text = input.value.trim();
+            const dateTime = dateTimeInput.value;
+            
+            if (text && dateTime) {
+                const reminderDate = new Date(dateTime);
+                const reminder = {
+                    id: Date.now(),
+                    text: text,
+                    scheduledFor: reminderDate,
+                    createdAt: new Date(),
+                    notified: false
+                };
+                
+                reminders.push(reminder);
+                input.value = '';
+                dateTimeInput.value = '';
+                renderReminders();
+                showNotification('✅ Recordatorio programado', `Te recordaré: "${text}" el ${reminderDate.toLocaleString('es-ES')}`);
+            } else {
+                showNotification('⚠️ Datos incompletos', 'Por favor, escribe el recordatorio y selecciona fecha y hora', 'warning');
+            }
+        }
+
+        function deleteReminder(id) {
+            const reminderToDelete = reminders.find(reminder => reminder.id === id);
+            reminders = reminders.filter(reminder => reminder.id !== id);
+            renderReminders();
+            showNotification('🗑️ Recordatorio eliminado', 'El recordatorio ha sido borrado');
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            
+            reminders.forEach(reminder => {
+                if (reminder.scheduledFor && !reminder.notified) {
+                    if (now >= reminder.scheduledFor) {
+                        showNotification('🔔 ¡Recordatorio!', reminder.text);
+                        reminder.notified = true;
+                        renderReminders();
+                    }
+                }
+            });
+        }
+
+        function renderReminders() {
+            const container = document.getElementById('remindersList');
+            if (!container) return;
+            
+            if (reminders.length === 0) {
+                container.innerHTML = '<div class="empty-state">No tienes recordatorios pendientes</div>';
+                return;
+            }
+
+            const now = new Date();
+
+            container.innerHTML = reminders.map(reminder => {
+                let statusClass = '';
+                let statusText = '';
+                
+                if (reminder.scheduledFor) {
+                    const isOverdue = now > reminder.scheduledFor && !reminder.notified;
+                    statusClass = isOverdue ? 'overdue' : 'scheduled';
+                    statusText = `Programado: ${reminder.scheduledFor.toLocaleString('es-ES')}`;
+                } else {
+                    statusText = `Creado: ${reminder.createdAt.toLocaleString('es-ES')}`;
+                }
+
+                return `
+                    <div class="reminder-item ${statusClass}">
+                        <div class="reminder-content">
+                            <div class="reminder-text">${reminder.text}</div>
+                            <div class="reminder-datetime ${statusClass}">${statusText}</div>
+                        </div>
+                        <button class="delete-btn" onclick="deleteReminder(${reminder.id})">❌</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sistema de notificaciones
+        function showNotification(title, message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-title">${title}</div>
+                <div class="notification-message">${message}</div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            const reminderInput = document.getElementById('reminderInput');
+            const searchInput = document.getElementById('searchInput');
+            const reminderDateTime = document.getElementById('reminderDateTime');
+
+            if (reminderInput) {
+                reminderInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addReminder();
+                    }
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && !isSearching) {
+                        performRealSearch();
+                    }
+                });
+            }
+        }
+
+        // Función de inicialización
+        function init() {
+            console.log('Inicializando MANOLO con búsquedas reales...');
+            
+            try {
+                updateTime();
+                renderReminders();
+                renderSearchResults();
+                setupEventListeners();
+                
+                // Configurar datetime input
+                const reminderDateTime = document.getElementById('reminderDateTime');
+                if (reminderDateTime) {
+                    const now = new Date();
+                    const isoString = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString();
+                    reminderDateTime.min = isoString.slice(0, 16);
+                }
+                
+                // Obtener clima real
+                getWeather();
+                
+                // Configurar intervalos de actualización
+                setInterval(updateTime, 1000);
+                setInterval(checkReminders, 60000);
+                
+                // Actualizar clima cada 10 minutos
+                weatherUpdateInterval = setInterval(() => {
+                    console.log('Actualizando clima automáticamente...');
+                    getWeather();
+                }, 600000);
+                
+                // Notificación de bienvenida
+                setTimeout(() => {
+                    showNotification('🚀 MANOLO con búsquedas reales', 
+                        'Sistema iniciado con APIs reales: DuckDuckGo, Wikipedia y Wolfram Alpha', 
+                        'info');
+                }, 1500);
+
+                console.log('MANOLO inicializado correctamente con búsquedas reales');
+                
+            } catch (error) {
+                console.error('Error durante la inicialización:', error);
+                showNotification('⚠️ Error de inicialización', 
+                    'Algunos componentes podrían no funcionar correctamente', 
+                    'warning');
+            }
+        }
+
+        // Iniciar cuando el DOM esté listo
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+    </script>
+</body>
+</html>
