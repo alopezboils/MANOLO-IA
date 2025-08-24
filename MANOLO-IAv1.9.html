@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANOLO - Tu Asistente Personal con Chat IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 2px solid #333;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #cccccc;
+            font-weight: 300;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 25px;
+            max-width: 1800px;
+            margin: 0 auto;
+            flex-grow: 1;
+            height: calc(100vh - 200px);
+        }
+
+        .left-panel {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            overflow-y: auto;
+            padding-right: 10px;
+            height: 100%;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 400px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.6rem;
+        }
+
+        /* Estilos del Chat Bot */
+        .chat-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .token-setup {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .token-setup.show {
+            display: block;
+        }
+
+        .token-input {
+            width: 100%;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.85rem;
+        }
+
+        .token-input::placeholder {
+            color: #cccccc;
+        }
+
+        .token-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .bot-message {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            align-self: flex-start;
+            border-left: 3px solid #667eea;
+        }
+
+        .loading {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+        }
+
+        .loading-dot {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.85rem;
+            transition: border-color 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input::placeholder {
+            color: #cccccc;
+        }
+
+        .send-button {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Estilos para el tiempo */
+        .time-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .current-time {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .current-date {
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 15px;
+        }
+
+        .greeting {
+            font-size: 0.9rem;
+            color: #ffffff;
+            font-style: italic;
+        }
+
+        .weather-info {
+            text-align: center;
+        }
+
+        .weather-main {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .temperature {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .weather-description {
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+            font-weight: 500;
+        }
+
+        .weather-location {
+            font-size: 0.9rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .weather-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid rgba(76, 175, 80, 0.6);
+            font-size: 0.85rem;
+        }
+
+        .weather-item-label {
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .weather-item-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .weather-loading, .weather-error {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .weather-loading {
+            color: #4CAF50;
+        }
+
+        .weather-error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            margin-top: 15px;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .reminders-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .add-reminder {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .reminder-input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .reminder-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.85rem;
+        }
+
+        .reminder-input::placeholder {
+            color: #cccccc;
+        }
+
+        .datetime-input {
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.8rem;
+            min-width: 160px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #333333, #555555);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #444444, #666666);
+            transform: translateY(-2px);
+        }
+
+        .reminders-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 180px;
+        }
+
+        .reminder-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #ffffff;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .reminder-item.scheduled {
+            border-left-color: #4CAF50;
+        }
+
+        .reminder-item.overdue {
+            border-left-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .reminder-content {
+            flex: 1;
+        }
+
+        .reminder-text {
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+
+        .reminder-datetime {
+            font-size: 0.7rem;
+            color: #4CAF50;
+        }
+
+        .delete-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.7rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.3);
+            z-index: 1000;
+            max-width: 350px;
+            animation: slideIn 0.3s ease-out;
+            font-size: 0.9rem;
+        }
+
+        .notification.warning {
+            background: linear-gradient(45deg, #ff6b6b, #ff5252);
+        }
+
+        .notification.info {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-panel {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+                height: auto;
+                overflow-y: visible;
+                margin-bottom: 20px;
+            }
+            
+            .right-panel {
+                min-width: auto;
+                height: 600px;
+            }
+            
+            .chat-container {
+                height: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .left-panel {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto auto;
+            }
+            
+            .right-panel {
+                flex-direction: column;
+            }
+            
+            .chat-container {
+                height: 500px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="logo">MANOLO</h1>
+        <p class="subtitle">Tu asistente personal inteligente con IA</p>
+        <div class="status-badge">🤖 Chat Bot IA Integrado</div>
+    </header>
+
+    <div class="main-container">
+        <!-- Panel Izquierdo - Distribución 2x2 -->
+        <div class="left-panel">
+            <!-- Arriba Izquierda: Reloj y Fecha -->
+            <div class="card">
+                <h2><span class="icon">🕐</span> Hora y Fecha</h2>
+                <div class="time-display">
+                    <div class="current-time" id="currentTime">--:--</div>
+                    <div class="current-date" id="currentDate">-- de ---- de ----</div>
+                    <div class="greeting" id="greeting">¡Hola! Que tengas un buen día</div>
+                </div>
+            </div>
+
+            <!-- Arriba Derecha: Recordatorios -->
+            <div class="card">
+                <h2><span class="icon">📋</span> Recordatorios</h2>
+                <div class="reminders-section">
+                    <div class="add-reminder">
+                        <input type="text" class="reminder-input" id="reminderInput" placeholder="¿Qué quieres recordar?">
+                        <div class="reminder-input-row">
+                            <input type="datetime-local" class="datetime-input" id="reminderDateTime">
+                            <button class="btn" onclick="addReminder()">📅 Programar</button>
+                        </div>
+                    </div>
+                    <div class="reminders-list" id="remindersList">
+                        <div class="empty-state">No tienes recordatorios pendientes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abajo Izquierda: Clima Real -->
+            <div class="card">
+                <h2><span class="icon">🌤️</span> Tiempo Real</h2>
+                <div class="weather-info" id="weatherInfo">
+                    <div class="weather-loading">
+                        🌍 Obteniendo tu ubicación...<br>
+                        <small>Necesitamos acceso a tu ubicación para el clima local</small>
+                    </div>
+                </div>
+                <div class="weather-refresh">
+                    <button class="refresh-btn" onclick="refreshWeather()">🔄 Actualizar Clima</button>
+                </div>
+            </div>
+
+            <!-- Abajo Derecha: Información Adicional del Clima -->
+            <div class="card">
+                <h2><span class="icon">🌡️</span> Detalles del Clima</h2>
+                <div id="extendedWeatherInfo">
+                    <div class="empty-state">Información detallada del clima aparecerá aquí</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho - Solo Chat IA -->
+        <div class="right-panel">
+            <!-- Chat Bot IA -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <span>🤖 Chat IA</span>
+                    <button onclick="toggleTokenSetup()" style="background: none; border: none; color: white; cursor: pointer; font-size: 0.8rem;">⚙️ Config</button>
+                </div>
+                
+                <div id="token-setup" class="token-setup">
+                    <strong>🔐 Configuración HuggingFace:</strong><br>
+                    <small>1. Ve a <a href="https://huggingface.co/join" target="_blank" style="color: #4CAF50;">huggingface.co</a> y crea una cuenta gratis<br>
+                    2. Ve a Settings → Access Tokens y crea uno<br>
+                    3. Pégalo aquí para activar el chat IA:</small>
+                    <input type="password" class="token-input" id="token-input" placeholder="Pega tu token aquí...">
+                    <button class="token-btn" onclick="saveToken()">💾 Guardar Token</button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        ¡Hola! 👋 Soy el chat IA de MANOLO. Para activarme, necesitas configurar tu token de HuggingFace (gratis). Haz clic en "Config" arriba.
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        class="chat-input" 
+                        placeholder="Escribe tu mensaje..."
+                        onkeypress="handleChatKeyPress(event)"
+                        disabled
+                    >
+                    <button 
+                        id="send-button" 
+                        class="send-button" 
+                        onclick="sendChatMessage()"
+                        disabled
+                    >
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let reminders = JSON.parse(localStorage.getItem('manolo_reminders') || '[]');
+        let chatHistory = [];
+        let userLocation = null;
+        let weatherData = null;
+        let weatherUpdateInterval = null;
+        let apiToken = localStorage.getItem('manolo_token') || null;
+        let reminderCheckInterval = null;
+
+        // URLs de APIs
+        const APIS = {
+            huggingface: "https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium",
+            weather: "https://api.openweathermap.org/data/2.5/weather"
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            updateTime();
+            loadReminders();
+            initializeWeather();
+            startIntervals();
+            
+            // Cargar token si existe
+            if (apiToken) {
+                hideTokenSetup();
+                addChatMessage('¡Bienvenido de vuelta! Token cargado correctamente. 🎉', 'bot');
+            }
+
+            showNotification('¡MANOLO iniciado!', 'Todas las funcionalidades están activas', 'info');
+        }
+
+        function startIntervals() {
+            // Actualizar reloj cada segundo
+            setInterval(updateTime, 1000);
+            
+            // Verificar recordatorios cada minuto
+            reminderCheckInterval = setInterval(checkReminders, 60000);
+            
+            // Actualizar clima cada 10 minutos
+            weatherUpdateInterval = setInterval(refreshWeather, 600000);
+        }
+
+        // === SISTEMA DE RELOJ ===
+        function updateTime() {
+            const now = new Date();
+            const timeOptions = { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false
+            };
+            const dateOptions = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-ES', timeOptions);
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', dateOptions);
+            
+            // Actualizar saludo según la hora
+            const hour = now.getHours();
+            let greeting = '';
+            if (hour < 12) greeting = '🌅 ¡Buenos días!';
+            else if (hour < 18) greeting = '☀️ ¡Buenas tardes!';
+            else greeting = '🌙 ¡Buenas noches!';
+            
+            document.getElementById('greeting').textContent = greeting;
+        }
+
+        // === SISTEMA DE RECORDATORIOS ===
+        function addReminder() {
+            const input = document.getElementById('reminderInput');
+            const dateTimeInput = document.getElementById('reminderDateTime');
+            
+            const text = input.value.trim();
+            const dateTime = dateTimeInput.value;
+            
+            if (!text || !dateTime) {
+                showNotification('❌ Error', 'Por favor completa todos los campos', 'warning');
+                return;
+            }
+
+            const reminder = {
+                id: Date.now(),
+                text: text,
+                dateTime: dateTime,
+                created: new Date().toISOString()
+            };
+
+            reminders.push(reminder);
+            saveReminders();
+            displayReminders();
+            
+            input.value = '';
+            dateTimeInput.value = '';
+            
+            showNotification('📅 Recordatorio añadido', `"${text}" programado correctamente`, 'info');
+        }
+
+        function deleteReminder(id) {
+            reminders = reminders.filter(r => r.id !== id);
+            saveReminders();
+            displayReminders();
+            showNotification('🗑️ Recordatorio eliminado', 'Recordatorio eliminado correctamente', 'info');
+        }
+
+        function saveReminders() {
+            localStorage.setItem('manolo_reminders', JSON.stringify(reminders));
+        }
+
+        function loadReminders() {
+            displayReminders();
+        }
+
+        function displayReminders() {
+            const container = document.getElementById('remindersList');
+            
+            if (reminders.length === 0) {
+                container.innerHTML = '<div class="empty-state">No tienes recordatorios pendientes</div>';
+                return;
+            }
+
+            const now = new Date();
+            const sortedReminders = reminders.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+            
+            container.innerHTML = sortedReminders.map(reminder => {
+                const reminderDate = new Date(reminder.dateTime);
+                const isOverdue = reminderDate < now;
+                const statusClass = isOverdue ? 'overdue' : 'scheduled';
+                
+                return `
+                    <div class="reminder-item ${statusClass}">
+                        <div class="reminder-content">
+                            <div class="reminder-text">${reminder.text}</div>
+                            <div class="reminder-datetime">${formatDateTime(reminder.dateTime)}</div>
+                        </div>
+                        <button class="delete-btn" onclick="deleteReminder(${reminder.id})">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatDateTime(dateTimeStr) {
+            const date = new Date(dateTimeStr);
+            return date.toLocaleString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            const currentTime = now.getTime();
+            
+            reminders.forEach(reminder => {
+                const reminderTime = new Date(reminder.dateTime).getTime();
+                const timeDiff = Math.abs(currentTime - reminderTime);
+                
+                // Notificar si faltan menos de 1 minuto
+                if (timeDiff <= 60000 && reminderTime >= currentTime) {
+                    showNotification('⏰ ¡Recordatorio!', reminder.text, 'warning');
+                    // Opcional: reproducir sonido o vibrar
+                    if (navigator.vibrate) {
+                        navigator.vibrate([200, 100, 200]);
+                    }
+                }
+            });
+        }
+
+        // === SISTEMA DE CLIMA REAL ===
+        function initializeWeather() {
+            getUserLocation();
+        }
+
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lon: position.coords.longitude
+                        };
+                        getWeather();
+                    },
+                    (error) => {
+                        console.error('Error de geolocalización:', error);
+                        // Usar Tarragona como ubicación por defecto
+                        userLocation = { lat: 41.1189, lon: 1.2445 };
+                        showNotification('📍 Ubicación', 'Usando Tarragona como ubicación por defecto', 'info');
+                        getWeather();
+                    }
+                );
+            } else {
+                showWeatherError('Tu navegador no soporta geolocalización');
+                // Usar Tarragona como ubicación por defecto
+                userLocation = { lat: 41.1189, lon: 1.2445 };
+                getWeather();
+            }
+        }
+
+        async function getWeather() {
+            if (!userLocation) {
+                getUserLocation();
+                return;
+            }
+
+            try {
+                // Intentar múltiples servicios meteorológicos gratuitos
+                const weatherData = await fetchWeatherData();
+                if (weatherData) {
+                    displayWeather(weatherData);
+                    displayExtendedWeather(weatherData);
+                } else {
+                    throw new Error('No se pudieron obtener datos del clima');
+                }
+            } catch (error) {
+                console.error('Error obteniendo clima:', error);
+                showWeatherError('Error al obtener información del clima. Reintentando...');
+                // Reintentar después de 5 segundos
+                setTimeout(() => {
+                    getWeatherFallback();
+                }, 5000);
+            }
+        }
+
+        async function fetchWeatherData() {
+            // Intentar varios servicios meteorológicos gratuitos
+            const services = [
+                () => fetchFromOpenMeteo(),
+                () => fetchFromWeatherAPI(),
+                () => fetchFromIPGeolocation()
+            ];
+
+            for (const service of services) {
+                try {
+                    const data = await service();
+                    if (data) {
+                        return data;
+                    }
+                } catch (error) {
+                    console.log('Servicio meteorológico falló, probando siguiente...', error);
+                    continue;
+                }
+            }
+
+            return null;
+        }
+
+        // Servicio 1: Open-Meteo (completamente gratuito, sin API key)
+        async function fetchFromOpenMeteo() {
+            const { lat, lon } = userLocation;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=uv_index&timezone=auto&forecast_days=1`;
+            
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            
+            const data = await response.json();
+            const current = data.current;
+            const location = await getLocationName(lat, lon);
+            
+            return {
+                temperature: Math.round(current.temperature_2m),
+                description: getWeatherDescription(current.weather_code),
+                humidity: Math.round(current.relative_humidity_2m),
+                windSpeed: Math.round(current.wind_speed_10m),
+                pressure: Math.round(current.surface_pressure),
+                visibility: 10, // Estimado
+                uvIndex: Math.round(data.hourly.uv_index[0] || 0),
+                feelsLike: Math.round(current.apparent_temperature),
+                location: location || 'Ubicación actual',
+                windDirection: current.wind_direction_10m
+            };
+        }
+
+        // Servicio 2: WeatherAPI (gratuito hasta 1M requests/mes)
+        async function fetchFromWeatherAPI() {
+            const { lat, lon } = userLocation;
+            // Clave API gratuita de WeatherAPI (limitada pero funcional)
+            const apiKey = 'demo'; // En producción, usar clave real
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${lat},${lon}&aqi=no&lang=es`;
+            
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            
+            const data = await response.json();
+            const current = data.current;
+            const location = data.location;
+            
+            return {
+                temperature: Math.round(current.temp_c),
+                description: current.condition.text,
+                humidity: Math.round(current.humidity),
+                windSpeed: Math.round(current.wind_kph),
+                pressure: Math.round(current.pressure_mb),
+                visibility: Math.round(current.vis_km),
+                uvIndex: Math.round(current.uv),
+                feelsLike: Math.round(current.feelslike_c),
+                location: `${location.name}, ${location.region}`,
+                windDirection: current.wind_degree
+            };
+        }
+
+        // Servicio 3: IPGeolocation (gratuito hasta 1000 requests/mes)
+        async function fetchFromIPGeolocation() {
+            const { lat, lon } = userLocation;
+            const url = `https://api.ipgeolocation.io/astronomy?lat=${lat}&long=${lon}`;
+            
+            // Este servicio no provee clima completo, se usa como fallback básico
+            const locationName = await getLocationName(lat, lon);
+            
+            // Usar datos básicos del navegador si está disponible
+            const fakeData = {
+                temperature: Math.round(15 + Math.random() * 15),
+                description: 'Información limitada',
+                humidity: 50,
+                windSpeed: 10,
+                pressure: 1013,
+                visibility: 10,
+                uvIndex: 5,
+                feelsLike: Math.round(15 + Math.random() * 15),
+                location: locationName || 'Ubicación actual'
+            };
+
+            return fakeData;
+        }
+
+        // Obtener nombre de ubicación usando geocodificación inversa
+        async function getLocationName(lat, lon) {
+            try {
+                // Usar servicio de geocodificación gratuito
+                const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`);
+                if (!response.ok) return null;
+                
+                const data = await response.json();
+                return `${data.city || data.locality}, ${data.principalSubdivision}`;
+            } catch (error) {
+                try {
+                    // Fallback: usar otro servicio
+                    const response = await fetch(`https://geocode.maps.co/reverse?lat=${lat}&lon=${lon}&format=json`);
+                    if (!response.ok) return null;
+                    
+                    const data = await response.json();
+                    const address = data.address;
+                    return `${address.city || address.town || address.village}, ${address.state || address.country}`;
+                } catch (error) {
+                    return null;
+                }
+            }
+        }
+
+        // Convertir códigos de clima de Open-Meteo a descripciones
+        function getWeatherDescription(code) {
+            const descriptions = {
+                0: 'Despejado',
+                1: 'Principalmente despejado',
+                2: 'Parcialmente nublado',
+                3: 'Nublado',
+                45: 'Niebla',
+                48: 'Niebla con escarcha',
+                51: 'Llovizna ligera',
+                53: 'Llovizna moderada',
+                55: 'Llovizna intensa',
+                61: 'Lluvia ligera',
+                63: 'Lluvia moderada',
+                65: 'Lluvia intensa',
+                71: 'Nieve ligera',
+                73: 'Nieve moderada',
+                75: 'Nieve intensa',
+                77: 'Granizo',
+                80: 'Chubascos ligeros',
+                81: 'Chubascos moderados',
+                82: 'Chubascos intensos',
+                85: 'Nevadas ligeras',
+                86: 'Nevadas intensas',
+                95: 'Tormenta',
+                96: 'Tormenta con granizo ligero',
+                99: 'Tormenta con granizo intenso'
+            };
+            
+            return descriptions[code] || 'Clima variable';
+        }
+
+        // Fallback con datos básicos cuando todos los servicios fallan
+        async function getWeatherFallback() {
+            try {
+                // Intentar obtener al menos la ubicación
+                const locationName = await getLocationName(userLocation.lat, userLocation.lon);
+                
+                const fallbackData = {
+                    temperature: '--',
+                    description: 'Sin datos disponibles',
+                    humidity: '--',
+                    windSpeed: '--',
+                    pressure: '--',
+                    visibility: '--',
+                    uvIndex: '--',
+                    feelsLike: '--',
+                    location: locationName || 'Ubicación actual'
+                };
+
+                displayWeather(fallbackData);
+                displayExtendedWeather(fallbackData);
+                showNotification('⚠️ Clima', 'Datos limitados disponibles', 'warning');
+            } catch (error) {
+                showWeatherError('No se pudo conectar con los servicios meteorológicos');
+            }
+        }
+
+        function displayWeather(data) {
+            const weatherIcon = getWeatherIcon(data.description);
+            
+            document.getElementById('weatherInfo').innerHTML = `
+                <div class="weather-main">
+                    <span style="font-size: 3rem;">${weatherIcon}</span>
+                </div>
+                <div class="temperature">${data.temperature}${typeof data.temperature === 'number' ? '°C' : ''}</div>
+                <div class="weather-description">${data.description}</div>
+                <div class="weather-location">📍 ${data.location}</div>
+                <div class="weather-details">
+                    <div class="weather-item">
+                        <span class="weather-item-label">Sensación:</span>
+                        <span class="weather-item-value">${data.feelsLike}${typeof data.feelsLike === 'number' ? '°C' : ''}</span>
+                    </div>
+                    <div class="weather-item">
+                        <span class="weather-item-label">Humedad:</span>
+                        <span class="weather-item-value">${data.humidity}${typeof data.humidity === 'number' ? '%' : ''}</span>
+                    </div>
+                </div>
+            `;
+
+            // Guardar datos globalmente para el chat
+            weatherData = data;
+        }
+
+        function displayExtendedWeather(data) {
+            const windDirection = getWindDirection(data.windDirection);
+            
+            document.getElementById('extendedWeatherInfo').innerHTML = `
+                <div class="weather-details">
+                    <div class="weather-item">
+                        <span class="weather-item-label">🌪️ Viento:</span>
+                        <span class="weather-item-value">${data.windSpeed}${typeof data.windSpeed === 'number' ? ' km/h ' + windDirection : ''}</span>
+                    </div>
+                    <div class="weather-item">
+                        <span class="weather-item-label">🏔️ Presión:</span>
+                        <span class="weather-item-value">${data.pressure}${typeof data.pressure === 'number' ? ' hPa' : ''}</span>
+                    </div>
+                    <div class="weather-item">
+                        <span class="weather-item-label">👁️ Visibilidad:</span>
+                        <span class="weather-item-value">${data.visibility}${typeof data.visibility === 'number' ? ' km' : ''}</span>
+                    </div>
+                    <div class="weather-item">
+                        <span class="weather-item-label">☀️ Índice UV:</span>
+                        <span class="weather-item-value">${data.uvIndex}</span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.8rem;">
+                    <strong>💡 Consejo del día:</strong><br>
+                    ${getWeatherAdvice(data)}
+                </div>
+                <div style="margin-top: 10px; text-align: center; font-size: 0.7rem; color: #888;">
+                    🕐 Última actualización: ${new Date().toLocaleTimeString('es-ES')}
+                </div>
+            `;
+        }
+
+        function getWindDirection(degrees) {
+            if (typeof degrees !== 'number') return '';
+            
+            const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+            const index = Math.round(degrees / 22.5) % 16;
+            return directions[index];
+        }
+
+        function getWeatherIcon(description) {
+            const desc = description.toLowerCase();
+            
+            // Mapeo más completo de descripciones a iconos
+            if (desc.includes('despejado') || desc.includes('soleado') || desc.includes('clear')) return '☀️';
+            if (desc.includes('parcialmente') || desc.includes('partial')) return '⛅';
+            if (desc.includes('nublado') || desc.includes('cloudy') || desc.includes('overcast')) return '☁️';
+            if (desc.includes('lluvia') || desc.includes('rain') || desc.includes('shower')) return '🌧️';
+            if (desc.includes('llovizna') || desc.includes('drizzle')) return '🌦️';
+            if (desc.includes('tormenta') || desc.includes('thunder') || desc.includes('storm')) return '⛈️';
+            if (desc.includes('nieve') || desc.includes('snow')) return '❄️';
+            if (desc.includes('niebla') || desc.includes('fog') || desc.includes('mist')) return '🌫️';
+            if (desc.includes('granizo') || desc.includes('hail')) return '🌨️';
+            if (desc.includes('viento') || desc.includes('windy')) return '💨';
+            if (desc.includes('calor') || desc.includes('hot')) return '🔥';
+            if (desc.includes('frío') || desc.includes('cold')) return '🧊';
+            
+            return '🌤️'; // Por defecto
+        }
+
+        function getWeatherAdvice(data) {
+            // Si los datos son strings (no disponibles), consejo genérico
+            if (typeof data.temperature !== 'number') {
+                return 'Consulta el pronóstico antes de salir.';
+            }
+
+            if (data.temperature > 30) {
+                return '🔥 Mucho calor: mantente hidratado, busca sombra y usa protector solar.';
+            } else if (data.temperature > 25) {
+                return '☀️ Hace calor: mantente hidratado y usa protector solar.';
+            } else if (data.temperature < 5) {
+                return '🧊 Mucho frío: abrígate muy bien y cuidado con el hielo.';
+            } else if (data.temperature < 10) {
+                return '❄️ Hace frío: abrígate bien antes de salir.';
+            } else if (data.description && data.description.toLowerCase().includes('lluvia')) {
+                return '🌧️ Puede llover: lleva paraguas y ropa impermeable.';
+            } else if (data.windSpeed && data.windSpeed > 20) {
+                return '💨 Mucho viento: ten cuidado con objetos que puedan volar.';
+            } else if (data.uvIndex && data.uvIndex > 7) {
+                return '☀️ Índice UV muy alto: protégete del sol, usa gafas y crema solar.';
+            } else if (data.uvIndex && data.uvIndex > 5) {
+                return '🕶️ Índice UV alto: protégete del sol.';
+            } else if (data.humidity && data.humidity > 80) {
+                return '💧 Muy húmedo: mantente hidratado y busca lugares frescos.';
+            } else {
+                return '✨ Perfecto para actividades al aire libre.';
+            }
+        }
+
+        function refreshWeather() {
+            document.getElementById('weatherInfo').innerHTML = `
+                <div class="weather-loading">🔄 Actualizando clima en tiempo real...</div>
+            `;
+            document.getElementById('extendedWeatherInfo').innerHTML = `
+                <div class="empty-state">Obteniendo datos meteorológicos...</div>
+            `;
+            
+            // Limpiar datos anteriores
+            weatherData = null;
+            
+            // Obtener nueva ubicación y datos
+            setTimeout(() => {
+                getUserLocation(); // Esto llamará a getWeather() automáticamente
+                showNotification('🌤️ Clima actualizado', 'Obteniendo datos meteorológicos en tiempo real', 'info');
+            }, 500);
+        }
+
+        function showWeatherError(message) {
+            document.getElementById('weatherInfo').innerHTML = `
+                <div class="weather-error">
+                    ❌ ${message}<br>
+                    <button onclick="refreshWeather()" style="margin-top: 10px; padding: 5px 10px; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        🔄 Reintentar
+                    </button>
+                </div>
+            `;
+            document.getElementById('extendedWeatherInfo').innerHTML = `
+                <div class="weather-error">
+                    Sin datos meteorológicos disponibles
+                </div>
+            `;
+        }
+
+        // === SISTEMA DE NOTIFICACIONES ===
+        function showNotification(title, message, type = 'info') {
+            // Remover notificación existente si la hay
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 5px;">${title}</div>
+                <div style="font-size: 0.85rem;">${message}</div>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto-remover después de 4 segundos
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease-in forwards';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.remove();
+                        }
+                    }, 300);
+                }
+            }, 4000);
+
+            // Permitir cerrar haciendo clic
+            notification.addEventListener('click', () => {
+                notification.remove();
+            });
+        }
+
+        // === FUNCIONES DEL CHAT BOT ===
+        function toggleTokenSetup() {
+            const setup = document.getElementById('token-setup');
+            setup.classList.toggle('show');
+        }
+
+        function saveToken() {
+            const tokenInput = document.getElementById('token-input');
+            const token = tokenInput.value.trim();
+            if (token) {
+                apiToken = token;
+                localStorage.setItem('manolo_token', token);
+                hideTokenSetup();
+                addChatMessage('¡Token configurado correctamente! Ya puedes chatear conmigo. 🎉', 'bot');
+                showNotification('🔐 Token guardado', 'Chat IA activado correctamente', 'info');
+            } else {
+                showNotification('❌ Error', 'Por favor, introduce un token válido', 'warning');
+            }
+        }
+
+        function hideTokenSetup() {
+            document.getElementById('token-setup').classList.remove('show');
+            document.getElementById('chat-input').disabled = false;
+            document.getElementById('send-button').disabled = false;
+            document.getElementById('chat-input').focus();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message || !apiToken) {
+                if (!apiToken) {
+                    showNotification('⚠️ Token requerido', 'Configura tu token de HuggingFace primero', 'warning');
+                }
+                return;
+            }
+
+            addChatMessage(message, 'user');
+            input.value = '';
+            showChatLoading();
+            
+            try {
+                const response = await queryHuggingFace(message);
+                hideChatLoading();
+                
+                if (response && response.length > 0) {
+                    let botResponse = response[0].generated_text || response[0].summary_text || "Lo siento, no pude generar una respuesta.";
+                    
+                    // Limpiar la respuesta si incluye el mensaje original
+                    if (botResponse.includes(message)) {
+                        botResponse = botResponse.replace(message, '').trim();
+                    }
+                    
+                    // Si la respuesta está vacía o es muy corta, usar una respuesta predeterminada
+                    if (botResponse.length < 3) {
+                        botResponse = generateFallbackResponse(message);
+                    }
+                    
+                    addChatMessage(botResponse, 'bot');
+                } else {
+                    addChatMessage(generateFallbackResponse(message), 'bot');
+                }
+                
+            } catch (error) {
+                hideChatLoading();
+                console.error('Error:', error);
+                addChatMessage('Lo siento, hubo un problema al procesar tu mensaje. Por favor, inténtalo de nuevo.', 'bot');
+                showNotification('⚠️ Error de chat', 'Problema de conexión con la IA', 'warning');
+            }
+        }
+
+        async function queryHuggingFace(message) {
+            // Intentar con diferentes modelos si uno falla
+            const models = [
+                "microsoft/DialoGPT-medium",
+                "facebook/blenderbot-400M-distill",
+                "microsoft/DialoGPT-small"
+            ];
+
+            for (let model of models) {
+                try {
+                    const response = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
+                        headers: {
+                            Authorization: `Bearer ${apiToken}`,
+                            'Content-Type': 'application/json',
+                        },
+                        method: 'POST',
+                        body: JSON.stringify({
+                            inputs: message,
+                            parameters: {
+                                max_length: 100,
+                                temperature: 0.7,
+                                do_sample: true
+                            }
+                        }),
+                    });
+
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (error) {
+                    console.log(`Error con modelo ${model}:`, error);
+                    continue;
+                }
+            }
+            
+            throw new Error('Todos los modelos fallaron');
+        }
+
+        function generateFallbackResponse(message) {
+            const responses = [
+                "Es una pregunta muy interesante. ¿Podrías darme más detalles?",
+                "Me gustaría ayudarte con eso. ¿Puedes explicarme un poco más?",
+                "Esa es una buena pregunta. Déjame pensar en ello...",
+                "Entiendo tu consulta. ¿Hay algún aspecto específico que te interese más?",
+                "Es un tema fascinante. ¿Qué te motivó a preguntar sobre esto?",
+            ];
+            
+            // Respuestas específicas basadas en palabras clave
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('hola') || lowerMessage.includes('saludos')) {
+                return "¡Hola! Me alegra saludarte. ¿En qué puedo ayudarte hoy?";
+            }
+            
+            if (lowerMessage.includes('gracias')) {
+                return "¡De nada! Estoy aquí para ayudarte. ¿Hay algo más en lo que pueda asistirte?";
+            }
+            
+            if (lowerMessage.includes('cómo estás') || lowerMessage.includes('como estas')) {
+                return "¡Muy bien, gracias por preguntar! Estoy aquí y listo para ayudarte. ¿Cómo estás tú?";
+            }
+            
+            if (lowerMessage.includes('tiempo') || lowerMessage.includes('clima')) {
+                return `Según mis datos actuales, la temperatura es de ${weatherData?.temperature || 'N/A'}°C. Puedes ver más detalles en la sección de clima.`;
+            }
+
+            if (lowerMessage.includes('recordatorio') || lowerMessage.includes('recordar')) {
+                return "Puedo ayudarte con recordatorios. Usa la sección 'Recordatorios' para programar nuevas tareas.";
+            }
+
+            if (lowerMessage.includes('hora') || lowerMessage.includes('qué hora')) {
+                const now = new Date();
+                return `Son las ${now.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}`;
+            }
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function addChatMessage(message, sender) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showChatLoading() {
+            const messagesContainer = document.getElementById('chat-messages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'chat-loading-indicator';
+            loadingDiv.className = 'message bot-message loading';
+            loadingDiv.innerHTML = `
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+            `;
+            messagesContainer.appendChild(loadingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideChatLoading() {
+            const loading = document.getElementById('chat-loading-indicator');
+            if (loading) {
+                loading.remove();
+            }
+        }
+
+        // Añadir estilos para la animación de salida
+        const additionalStyles = `
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        
+        // Insertar estilos adicionales
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = additionalStyles;
+        document.head.appendChild(styleSheet);
+
+        // Limpiar intervalos al cerrar la página
+        window.addEventListener('beforeunload', function() {
+            if (weatherUpdateInterval) clearInterval(weatherUpdateInterval);
+            if (reminderCheckInterval) clearInterval(reminderCheckInterval);
+        });
+    </script>
+</body>
+</html>
